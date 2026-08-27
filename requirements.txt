@@ -6,6 +6,7 @@ pandas
 scipy
 matplotlib
 seaborn
+adjustText
 PyYAML
 jupyter
 ipykernel

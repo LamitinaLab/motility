@@ -13,8 +13,7 @@
 - `fit_data.csv`: frame-level Fit values.
 - `length_data.csv`: frame-level length input/QC context.
 - `body_angle_data.csv`: midpoint bending-angle frame data.
-- `body_angles_multiple_data.csv`: 11-position Multiple-Angle validation signals.
-- `center_points_data.csv`: 17-point geometry for the preferred wave analysis.
+- `center_points_data.csv`: 17-point geometry for wave analysis.
 
 ### Ingestion and alignment QC
 
@@ -28,11 +27,8 @@ These describe source discovery, duplicate handling, alignment, and sampling; th
 
 Major output families include:
 
-- `body_wave_*`: Multiple-Angle precursor, segment validity, cycle support, and examples.
 - `center_point_wave_*`: Center-Point segment/track summaries, validation, wave properties, amplitude, and duty.
-- `center_vs_multiple_*`: representation agreement.
 - `center_point_local_bending_kymograph.*`: local-turning-angle wave visualization.
-- `rk212_wave_*`: deterministic frequency sanity checks.
 - `translation_body_*` and `center_point_wave_efficiency_*`: translation/body-wave and U/c diagnostics.
 - `seven_primary_phenotype_*`: correlation, redundancy, and multicollinearity.
 - `primary_pca_eligibility_*`: complete-case retention and eligibility reasons.
@@ -40,7 +36,7 @@ Major output families include:
 - `video_cluster_*` and `leave_one_video_out_*`: acquisition-cluster context and robustness.
 - `recording_duration_sensitivity_*`: duration, window-position, eligibility, agreement, and PCA stability.
 - `sample_size_*`: standardized planning, eligibility/clustering costs, raw-unit MDEs, and biological targets.
-- `sample_size_control_anchored_*`: N2-control heteroscedastic variability, MDE, required tracks, bounded simulations, and RK212 context.
+- `sample_size_control_anchored_*`: N2-control heteroscedastic variability, MDE, required tracks, and bounded simulations.
 
 Diagnostic files do not redefine production measurements. Candidate wave phenotypes remain eligibility-aware, and missing values remain `NaN`.
 
@@ -73,7 +69,6 @@ Consult associated CSVs for numerical reporting and traceability.
 - `results/plot_csv/`: established plotting exports.
 - `results/plot_csv_prism/`: older GraphPad-oriented compatibility tables.
 - Older figures under `results/` and `results/figures/` may support prior presentations or provenance.
-- Multiple-Angle wave outputs remain useful validation history although Center Points are preferred geometrically.
 
 Do not delete a legacy file without tracing its generating cell and downstream use.
 

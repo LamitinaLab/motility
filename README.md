@@ -9,15 +9,15 @@ The current dataset represents one experimental run. Worm-level comparisons desc
 ## Current workflow
 
 1. WormLab CSV exports and YAML metadata are placed under `Data/Raw/`.
-2. `01_Data_Wrangling.ipynb` aligns the six export sources, audits sampling, applies Fit-aware QC, and writes processed tables.
-3. `02_Analysis_and_Plotting.ipynb` produces phenotype summaries, traveling-wave validation, PCA, robustness analyses, Prism exports, and prospective sample-size planning.
+2. `01_Data_Wrangling.ipynb` aligns the five WormLab export sources, audits sampling, applies Fit-aware QC, and writes processed tables.
+3. `02_Analysis_and_Plotting.ipynb` produces phenotype summaries, Center-Point wave analysis, PCA, robustness analyses, Prism exports, and prospective sample-size planning.
 4. `03_Archiving.ipynb` performs the established archival workflow.
 
 See [WORKFLOW.md](WORKFLOW.md) for operating instructions, [OUTPUT_GUIDE.md](OUTPUT_GUIDE.md) for file families, and [QUICK_START.md](QUICK_START.md) for the short run sequence.
 
 ## Required WormLab exports
 
-Each acquisition requires aligned exports for Position, Fit, Length, Bending Angle — Mid-Point, Bending Angles — Multiple, and Center Points. Current spatial sampling expects 11 Multiple Angles and 17 Center Points. Center Points are the preferred geometric source for traveling-wave phenotypes; Multiple Angles remain a validation precursor and agreement reference.
+Each acquisition requires aligned exports for Position, Fit, Length, Bending Angle - Mid-Point, and Center Points, together with YAML genotype/treatment metadata. Current spatial sampling expects 17 Center Points. Center Points are the geometric source for traveling-wave phenotypes.
 
 ## Seven primary phenotypes
 
@@ -88,7 +88,7 @@ About 30 worms/group primarily detects large effects. Roughly 40–50 raw worms/
 - `results/qc/`: diagnostic, validation, PCA, duration, clustering, and sample-size outputs.
 - `results/prism/`: current seven-phenotype Prism-ready tables and traceability master.
 
-See [OUTPUT_GUIDE.md](OUTPUT_GUIDE.md) for current, diagnostic, presentation, and retained legacy output families.
+See [OUTPUT_GUIDE.md](OUTPUT_GUIDE.md) for current diagnostic, presentation, and compatibility output families.
 
 ## Environment
 

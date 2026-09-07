@@ -11,7 +11,7 @@ The development interpreter resembles `/opt/anaconda3/envs/wormlab/bin/python`; 
 
 ## 2. Confirm raw WormLab exports
 
-Under `Data/Raw/`, confirm Position, Fit, Length, Bending Angle — Mid-Point, Bending Angles — Multiple, and Center Points. Current sampling expects 11 Multiple Angles and 17 Center Points.
+Under `Data/Raw/`, confirm Position, Fit, Length, Bending Angle - Mid-Point, and Center Points, together with YAML genotype/treatment metadata. Current sampling expects 17 Center Points.
 
 ## 3. Run Notebook 1
 
@@ -19,7 +19,7 @@ Run `01_Data_Wrangling.ipynb` top-to-bottom after raw-data changes. It aligns so
 
 ## 4. Run Notebook 2
 
-Run `02_Analysis_and_Plotting.ipynb` for phenotypes, wave validation, PCA, QC/robustness, Prism exports, duration validation, and prospective sample-size planning.
+Run `02_Analysis_and_Plotting.ipynb` for phenotypes, Center-Point wave analysis, PCA, QC/robustness, Prism exports, duration validation, and prospective sample-size planning.
 
 Notebook 2 is expensive. Use targeted cells during development. Before finalizing, save, reopen, run top-to-bottom once, and confirm no stored errors. Current full execution is approximately 15–20 minutes on the development machine; runtime varies.
 

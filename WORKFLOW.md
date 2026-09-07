@@ -14,11 +14,10 @@ Data/Raw/<date>/Wormlab_processed/<group>/
     ├── ...Fit.csv
     ├── ...Length.csv
     ├── ...Bending Angle - Mid-Point.csv
-    ├── ...Bending Angles - Multiple.csv
     └── ...Center Points.csv
 ```
 
-The repository may live on a mapped or network drive. Required sources are Position, Fit, Length, midpoint Bending Angle, Multiple Bending Angles, and Center Points. Current sampling expects 11 Multiple Angles and 17 Center Points. Preserve YAML genotype/treatment metadata and video identifiers.
+The repository may live on a mapped or network drive. Required sources are Position, Fit, Length, Bending Angle - Mid-Point, and Center Points. Current sampling expects 17 Center Points. Preserve YAML genotype/treatment metadata and video identifiers.
 
 ## 2. Activate the Python environment
 
@@ -31,9 +30,8 @@ The current development interpreter is `/opt/anaconda3/envs/wormlab/bin/python`.
 
 ## 3. Run Notebook 1 — data wrangling
 
-Open `01_Data_Wrangling.ipynb`, save it, and run top-to-bottom after raw-data changes. It ingests and aligns six source families; audits duplicates, alignment, and sampling density; preserves missing observations; applies Fit-aware interval QC; calculates production speed, body angular rate, and canonical thrashing; and writes `Data/Processed/`.
+Open `01_Data_Wrangling.ipynb`, save it, and run top-to-bottom after raw-data changes. It ingests and aligns five WormLab source families; audits duplicates, alignment, and sampling density; preserves missing observations; applies Fit-aware interval QC; calculates production speed, body angular rate, and canonical thrashing; and writes `Data/Processed/`.
 
-Center Points and Multiple Angles are retained separately. Center Points are the preferred geometric wave source downstream; Multiple Angles provide validation.
 
 ## 4. Run Notebook 2 — analysis and plotting
 
@@ -42,9 +40,8 @@ Center Points and Multiple Angles are retained separately. Center Points are the
 - production mean speed and body angular movement;
 - canonical segment-aware thrashing and eligibility;
 - Fit and experimental-unit QC;
-- Multiple-Angle validation history;
 - Center-Point traveling-wave frequency, wavelength, phase organization, speed, amplitude, and duty;
-- Center-Point/Multiple-Angle agreement and kymograph validation;
+- Center-Point geometry, synthetic checks, and kymograph validation;
 - translation-to-wave-speed ratio diagnostics;
 - seven-phenotype eligibility and redundancy audits;
 - complete-case PCA and representation sensitivities;

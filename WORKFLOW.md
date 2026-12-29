@@ -7,8 +7,8 @@ This is the detailed operating procedure. For a short checklist, use [QUICK_STAR
 Use repository-relative organization such as:
 
 ```text
-Data/Raw/<date>/Wormlab_processed/<group>/
-├── metadata_<group>.yaml
+Data/Raw/<date>/<group>/
+├── metadata_<group>.yaml   #optional
 └── <video_id>/
     ├── ...Position.csv
     ├── ...Fit.csv
@@ -35,36 +35,28 @@ Open `01_Data_Wrangling.ipynb`, save it, and run top-to-bottom after raw-data ch
 
 ## 4. Run Notebook 2 — analysis and plotting
 
-`02_Analysis_and_Plotting.ipynb` contains:
+`02_Analysis_and_Plotting.ipynb` validates the recording inventory, then analyzes the seven primary phenotypes and the planned 14 Mann?Whitney U comparisons. It also includes canonical thrashing, genotype-specific trajectories, Fit and wave eligibility QC, complete-case PCA and sensitivities, PC score comparisons, permutational multivariate tests, seven-dimensional bootstrap rescue, and fixed-basis PC1 alignment and rescue estimates.
 
-- production mean speed and body angular movement;
-- canonical segment-aware thrashing and eligibility;
-- Fit and experimental-unit QC;
-- Center-Point traveling-wave frequency, wavelength, phase organization, speed, amplitude, and duty;
-- Center-Point geometry, synthetic checks, and kymograph validation;
-- translation-to-wave-speed ratio diagnostics;
-- seven-phenotype eligibility and redundancy audits;
-- complete-case PCA and representation sensitivities;
-- video-cluster and leave-one-video-out robustness;
-- recording-duration sensitivity;
-- Prism-ready exports and presentation figures;
-- standardized, raw-unit, and control-anchored prospective sample-size planning.
+## 5. Review results and QC
 
-The notebook does not convert missing wave estimates to zero and does not treat PCA as a composite motility score.
+Review `results/Motility_Analysis_Figures.pdf` in the documented page order. Check Fit coverage, source alignment, wave-conditional eligibility, canonical thrashing coverage, PCA complete-case retention and video context. Review the numerical output in `statistics/`, `data/` and `qc/` alongside `Analysis_Methodology.md`.
 
-## 5. Review QC
+The hierarchy is experimental run ? genotype/treatment ? video acquisition cluster ? worm. Worm-level comparisons and bootstrap intervals describe the current experiment.
 
-Review Fit coverage, source alignment, broad versus wave-conditional eligibility, continuous-segment and wave validity, Center-Point validation, thrashing coverage, PCA complete-case retention, video clustering, leave-one-video-out stability, duration sensitivity, and sample-size assumptions.
+## 6. Isolate development runs
 
-The hierarchy is experimental run → genotype/treatment → video acquisition cluster → worm. Worms are organism-level observations; videos are not biological replicates.
+Set `MOTILITY_ANALYSIS_RESULTS_SUBDIR` before launching the Notebook 02 kernel. Use one unique folder name. For example, in PowerShell:
 
-## 6. Prism exports
+```powershell
+$env:MOTILITY_ANALYSIS_RESULTS_SUBDIR = 'analysis_review_20261228'
+jupyter lab
+```
 
-Current wide tables and the traceability master are in `results/prism/`. Each wide file has one genotype per column, retains individual worms, and preserves ineligible values as blank/`NaN`. Older GraphPad-oriented directories remain for compatibility.
+This writes under `validation/analysis_review_20261228/`. Store executed notebooks, figure inspection renders, regression logs, pytest temporary directories and migration reviews under `validation/`. Give each run its own directory. For a production run, launch the kernel with the variable unset.
 
 ## 7. Archive
 
-After reviewing outputs, run `03_Archiving.ipynb` and confirm the archive manifest and contents.
+Notebook 03 checks the recording completeness audit and the exact production inventory before it creates an archive. Additional files or directories under `results/` block archiving. Review the reported paths and obtain approval before moving or retiring legacy data. The archive includes the complete production result tree and the notebook source dependencies. Cleanup requires a matching SHA-256 manifest and distinct primary and secondary authorizations. The project-root `validation/` and `legacy_storage/` directories stay outside the active cleanup targets. `Data/Archive/` and its descendants are read-only historical archives. Before any approved legacy-results relocation, verify the 616-file inventory, reject reparse points and destination collisions, record a read-only historical archive inventory, and prepare a path/size/SHA-256 manifest. Recheck file integrity and the archive inventory afterward. The approved 585-file reconciliation is complete, with 460 earlier-run files under `validation/legacy_runs/`, 125 other outputs under `legacy_storage/results_20261228T225500Z/`, and a verified manifest under `validation/production_reconciliation_20261228/`. Historical archives remained unchanged. Only 31 QC CSVs currently remain under `results/`; run Notebook 02 manually in production mode and review its complete canonical output before any real Notebook 03 archive preflight.
 
 ## 8. Git workflow
 
@@ -82,14 +74,11 @@ Avoid `git add .` unless every modified and untracked file has been reviewed. Do
 Notebook 2 is computationally expensive. On the current development machine a full execution takes roughly 15–20 minutes, varying by storage, machine, and environment.
 
 - Use targeted cells during development.
-- Do not repeatedly rerun frame-level wave, duration, PCA, or simulation blocks for Markdown-only work.
+- Use a targeted check for Markdown-only work.
 - Before finalizing a scientific or structural change, save, reopen, syntax-check, run top-to-bottom once, and inspect stored errors.
-- The control-anchored planning block is lightweight relative to the complete notebook.
 
 ## 10. Interpretation reminders
 
-- Sixty seconds remains recommended for this complete assay framework.
 - Missing wave estimates are not zeros.
 - Current p-values describe worms within one run.
 - Independent experimental repeats remain necessary.
-- A universal worm-count target is imperfect; use endpoint-specific raw-unit planning.

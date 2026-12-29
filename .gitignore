@@ -38,3 +38,8 @@ Thumbs.db
 # Do not force-add raw data or the full result tree without explicit review.
 Data/
 results/
+validation/
+legacy_storage/
+
+# Temporary regression testing artifacts
+.pytest-tmp/

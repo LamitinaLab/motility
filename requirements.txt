@@ -10,6 +10,3 @@ adjustText
 PyYAML
 jupyter
 ipykernel
-
-# Optional: install plotly to generate interactive 3D PCA HTML.
-# Static PCA figures and all numerical analyses run without it.

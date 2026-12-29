@@ -19,21 +19,21 @@ Run `01_Data_Wrangling.ipynb` top-to-bottom after raw-data changes. It aligns so
 
 ## 4. Run Notebook 2
 
-Run `02_Analysis_and_Plotting.ipynb` for phenotypes, Center-Point wave analysis, PCA, QC/robustness, Prism exports, duration validation, and prospective sample-size planning.
+Open `02_Analysis_and_Plotting.ipynb`, restart the kernel, and run it from top to bottom. A production run writes the figure PDF, methodology and categorized CSVs under `results/`.
 
-Notebook 2 is expensive. Use targeted cells during development. Before finalizing, save, reopen, run top-to-bottom once, and confirm no stored errors. Current full execution is approximately 15–20 minutes on the development machine; runtime varies.
+For a development run, set `MOTILITY_ANALYSIS_RESULTS_SUBDIR` to a unique run name before starting the kernel. Outputs go to `validation/<run-name>/`. Center-Point calculations and network I/O are the main runtime costs.
 
 ## 5. Review outputs
 
-- Core processed data: `Data/Processed/`
-- QC/diagnostics: `results/qc/`
-- Prism-ready data: `results/prism/`
+- Open `results/Motility_Analysis_Figures.pdf` and review the figures in PDF page order.
+- Use `results/Analysis_Methodology.md` for the page inventory, methods and interpretive limits.
+- Review the CSVs in `results/statistics/`, `results/data/` and `results/qc/`. The rescue CSV includes PC1 alignment, PC1-specific rescue and bootstrap denominator status.
 
 See [OUTPUT_GUIDE.md](OUTPUT_GUIDE.md).
 
 ## 6. Run Notebook 3
 
-Run `03_Archiving.ipynb` and review the archive manifest.
+Run the archive stages of `03_Archiving.ipynb` and review the manifest. The notebook reports unexpected production files and stops before copying. Review and reconcile those files before archiving. The cleanup cells require two separate authorizations.
 
 ## 7. Git checkpoint
 

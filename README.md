@@ -10,8 +10,8 @@ The current dataset represents one experimental run. Worm-level comparisons desc
 
 1. WormLab CSV exports and YAML metadata are placed under `Data/Raw/`.
 2. `01_Data_Wrangling.ipynb` aligns the five WormLab export sources, audits sampling, applies Fit-aware QC, and writes processed tables.
-3. `02_Analysis_and_Plotting.ipynb` produces phenotype summaries, Center-Point wave analysis, PCA, robustness analyses, Prism exports, and prospective sample-size planning.
-4. `03_Archiving.ipynb` performs the established archival workflow.
+3. `02_Analysis_and_Plotting.ipynb` produces phenotype summaries, Center-Point wave analysis, the 14 primary comparisons, PCA, secondary multivariate statistics, and a consolidated figure PDF.
+4. `03_Archiving.ipynb` checks the production output inventory, archives the run, and verifies active and archived files before cleanup authorization.
 
 See [WORKFLOW.md](WORKFLOW.md) for operating instructions, [OUTPUT_GUIDE.md](OUTPUT_GUIDE.md) for file families, and [QUICK_START.md](QUICK_START.md) for the short run sequence.
 
@@ -52,7 +52,7 @@ experimental run
 → tracked worm
 ```
 
-Worms are organism-level observations. Worms within a video share an acquisition cluster; videos are not biological replicates. Current recordings are approximately 60 s at about 14 fps (roughly 840 frames). Duration sensitivity supports retaining 60 s for the complete phenotype framework, particularly wave eligibility and conditional duty; this recommendation is assay-specific.
+Worms are organism-level observations. Worms within a video share an acquisition cluster; videos are not biological replicates. Current recordings are approximately 60 s at about 14 fps (roughly 840 frames). The recorded duration and wave eligibility limit which worms contribute to complete-case analysis.
 
 ## Eligibility
 
@@ -70,25 +70,28 @@ Missing does not mean zero.
 
 ## PCA
 
-The primary PCA is unsupervised, worm-level, complete-case, and fit to seven standardized variables without genotype. It currently includes 202 of 281 worms, mainly limited by coherent-wave eligibility. Consequently, it summarizes the wave-eligible subset rather than all tracked worms without bias.
+The primary PCA is unsupervised, worm-level, complete-case, and fit to seven standardized variables without genotype. The current validated run includes 223 of 241 worms, mainly limited by coherent-wave eligibility. Consequently, it summarizes the wave-eligible subset rather than all tracked worms without bias.
 
-PCA summarizes covariance; it is not an “overall motility score.” Genotype geometry is highly stable when speed or body angular rate is removed, when frequency plus wavelength are replaced by wave speed, when U/c is added, and under leave-one-video-out perturbation.
+PCA describes covariance among the seven features. The retained sensitivity analyses compare the genotype geometry after replacing frequency and wavelength with wave speed, or omitting speed or body angular rate.
 
-## Sample-size planning
+Secondary analyses test PC1 and PC2 with a separate Holm correction, compare the seven-feature distributions with Euclidean PERMANOVA and centroid-based PERMDISP, and estimate rescue along and perpendicular to the CK423-to-N2 axis with worm-level bootstrapping. The rescue table also quantifies alignment of that seven-dimensional axis with the fixed PCA basis and provides separately seeded PC1-specific rescue intervals.
 
-All power analyses are prospective planning estimates, not post-hoc observed power. Minimum detectable difference (MDE) is reported in biological units as well as standardized effect size. Intraclass correlation coefficient (ICC) scenarios approximate within-video clustering: 0, 0.05 as the primary conservative assumption, and 0.10 as a stress test.
+## Prior planning context
 
-Planning includes a pooled-SD broad conservative benchmark, a WT-like optimistic assay-sensitivity scenario, a typical-mutant heteroscedastic scenario preferred for routine N2-versus-mutant planning, and a high-mutant-variability conservative scenario.
+Earlier prospective planning estimated minimum detectable differences in biological units and standardized effect sizes. Intraclass-correlation scenarios of 0, 0.05 and 0.10 represented increasing video-level clustering. The planning compared pooled, WT-like, typical-mutant and high-mutant variability.
 
-About 30 worms/group primarily detects large effects. Roughly 40–50 raw worms/genotype/run is a reasonable routine target for many current phenotypes, but it is not universal: exact requirements depend on endpoint, raw-unit difference, eligibility, mutant variability, clustering, and desired power. Subtle effects can require far larger samples. Independent runs matter more for generalizability than indefinitely increasing worms in one run.
+That work used 40?50 raw worms per genotype per run as a practical benchmark. The relevant target depends on the endpoint, biological effect size, eligibility, variability, clustering and desired power. Earlier duration sensitivity supported the approximately 60-second recording protocol for this assay. Independent runs provide the basis for generalizing beyond one experiment.
 
 ## Outputs
 
-- `Data/Processed/`: Notebook 1 processed inputs and ingestion/QC audits.
-- `results/qc/`: diagnostic, validation, PCA, duration, clustering, and sample-size outputs.
-- `results/prism/`: current seven-phenotype Prism-ready tables and traceability master.
+- `Data/Processed/` holds Notebook 01 processed inputs and ingestion audits.
+- `results/Motility_Analysis_Figures.pdf` is the editable vector figure report.
+- `results/Analysis_Methodology.md` documents the methods, findings, limitations and PDF page order.
+- `results/statistics/`, `results/data/` and `results/qc/` hold the numerical outputs.
+- `validation/` holds isolated runs, test output and development reviews outside experimental archives.
+- `legacy_storage/results_20261228T225500Z/` holds the checksum-verified legacy results relocated under the approved manifest. Earlier development runs are under `validation/legacy_runs/`. `Data/Archive/` historical archives are never migration sources or destinations.
 
-See [OUTPUT_GUIDE.md](OUTPUT_GUIDE.md) for current diagnostic, presentation, and compatibility output families.
+See [OUTPUT_GUIDE.md](OUTPUT_GUIDE.md) for the inventory and [WORKFLOW.md](WORKFLOW.md) for isolation and archive checks.
 
 ## Environment
 
@@ -99,8 +102,8 @@ conda activate wormlab
 python -m pip install -r requirements.txt
 ```
 
-The environment name and interpreter path are local examples, not requirements. The repository may reside on a local, mapped, or network drive. Plotly is optional: if installed, Notebook 2 writes an interactive 3D PCA HTML file; static PCA outputs do not require it.
+The environment name and interpreter path are local examples, not requirements. The repository may reside on a local, mapped, or network drive.
 
 ## Reproducibility caveat
 
-All current variance, eligibility, clustering, duration, PCA, and power estimates derive from one experimental run. Future independent runs may differ, and stronger biological conclusions require independent replication.
+All current variance, eligibility, PCA, and secondary inference derive from one experimental run. Future independent runs may differ, and stronger biological conclusions require independent replication.

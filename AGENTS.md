@@ -13,7 +13,9 @@
 - Use validation proportional to the change.
 - Do not run the entire pipeline for trivial documentation, labeling, or plotting-only edits when narrower validation is sufficient.
 - For changes affecting shared functions, phenotype calculations, dependencies, or execution order, perform fresh-kernel validation.
-- Preserve existing primary phenotype, PCA, statistics, and Prism output schemas unless explicitly instructed otherwise.
+- Preserve existing primary phenotype, PCA, and statistics schemas unless explicitly instructed otherwise.
+- Use `MOTILITY_ANALYSIS_RESULTS_SUBDIR` with a unique run name for isolated Notebook 02 runs. Keep executed notebooks, pytest temporary files and logs, figure inspection renders, and development reports under `validation/`.
+- Keep experimental archives and active cleanup targets separate from `validation/` and project-root `legacy_storage/`. Treat `Data/Archive/` and every historical archive descendant as strictly read-only. Report unexpected production results before any archive copy or cleanup. Reconcile existing files only with approval and a reviewed path, size and SHA-256 manifest; reject links, junctions, path aliases and destination collisions.
 
 ## Task timing
 Before beginning substantial work:

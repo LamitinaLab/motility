@@ -23,54 +23,24 @@
 
 These describe source discovery, duplicate handling, alignment, and sampling; they are not biological phenotypes.
 
-## `results/qc/`
+## Production results
 
-Major output families include:
+```text
+results/
+    Motility_Analysis_Figures.pdf
+    Analysis_Methodology.md
+    statistics/
+    data/
+    qc/
+```
 
-- `center_point_wave_*`: Center-Point segment/track summaries, validation, wave properties, amplitude, and duty.
-- `center_point_local_bending_kymograph.*`: local-turning-angle wave visualization.
-- `translation_body_*` and `center_point_wave_efficiency_*`: translation/body-wave and U/c diagnostics.
-- `seven_primary_phenotype_*`: correlation, redundancy, and multicollinearity.
-- `primary_pca_eligibility_*`: complete-case retention and eligibility reasons.
-- `multivariate_motility_pca_*`: PCA inputs, scores, loadings, variance, centroids, readable plots, and sensitivities.
-- `video_cluster_*` and `leave_one_video_out_*`: acquisition-cluster context and robustness.
-- `recording_duration_sensitivity_*`: duration, window-position, eligibility, agreement, and PCA stability.
-- `sample_size_*`: standardized planning, eligibility/clustering costs, raw-unit MDEs, and biological targets.
-- `sample_size_control_anchored_*`: N2-control heteroscedastic variability, MDE, required tracks, and bounded simulations.
+- **Figure PDF** opens with the primary summary, PC score comparisons, rescue and PCA loadings. Individual phenotypes, normalized genotype trajectories and QC follow. Matplotlib embeds TrueType subsets using Arial when available and DejaVu Sans as the fallback. The figures preserve vector paths and text. CorelDRAW import should use the text editing option and be confirmed in the installed version.
+- **Methodology** contains the page inventory, measurement and eligibility context, statistical methods, and limitations.
+- **Statistics** contains the primary and secondary comparison CSVs, seven-dimensional rescue and intervals, PC1-specific rescue and intervals, rescue-axis contributions across PC1-PC7, denominator stability, and descriptive summaries for speed, body angular rate and thrashing.
+- **Data** contains the worm-level seven-phenotype master, retained Center-Point and duty derivations, and canonical PCA inputs, scores, variance, centroids and loadings.
+- **QC** contains Fit diagnostics, wave group summaries, PCA eligibility and video context, correlations, and sensitivity tables.
 
-Diagnostic files do not redefine production measurements. Candidate wave phenotypes remain eligibility-aware, and missing values remain `NaN`.
-
-## `results/prism/`
-
-- Seven phenotype-specific wide CSVs contain one genotype per column.
-- Each finite value is an individual worm, not a genotype average.
-- Eligibility-related missingness is preserved as blank/`NaN`.
-- `seven_primary_motility_phenotypes_master.csv` retains identifiers, phenotype values, and eligibility/context fields.
-
-Use the master table to audit values selected from a wide Prism file.
-
-## Presentation outputs
-
-- `results/figures/mean_speed_comparison.*`: raw and N2-normalized speed.
-- `results/figures/thrashing_frequency_comparison.*`: canonical frequencies and coverage.
-- `results/figures/summary_figure.*`: retained speed/thrashing overview.
-- `results/qc/seven_motility_phenotypes_and_pca_summary.*`: seven phenotypes plus PCA.
-- `results/qc/multivariate_motility_pca_scores_readable.*`: readable 2D PCA.
-- `results/qc/multivariate_motility_pca_genotype_summary.*`: genotype-centroid context.
-- `results/qc/multivariate_motility_pca_scores_3d.*`: static 3D PCA.
-- `results/qc/multivariate_motility_pca_scores_3d_interactive.html`: optional Plotly output.
-- `results/qc/sample_size_raw_mde_vs_tracks.*`: raw-unit MDE planning.
-- `results/qc/sample_size_control_anchored_mde.*` and `sample_size_n2_speed_planning.*`: control-anchored planning.
-
-Consult associated CSVs for numerical reporting and traceability.
-
-## Legacy and retained compatibility outputs
-
-- `results/plot_csv/`: established plotting exports.
-- `results/plot_csv_prism/`: older GraphPad-oriented compatibility tables.
-- Older figures under `results/` and `results/figures/` may support prior presentations or provenance.
-
-Do not delete a legacy file without tracing its generating cell and downstream use.
+Notebook 02 registers and finalizes all figures before publishing the PDF. Production and isolated validation runs use the same file layout. Validation roots are `validation/<run-name>/`. Notebook 03 checks the exact inventory in `motility_outputs.py` before any archive copy. Historical `Data/Archive/` contents remain strictly read-only. The approved 585-file reconciliation is complete: four earlier runs are under `validation/legacy_runs/` and 125 other legacy outputs are under `legacy_storage/results_20261228T225500Z/`. The verified migration manifest and reversal records are under `validation/production_reconciliation_20261228/`. Only 31 retained QC CSVs currently remain under `results/qc/`; a manual production run of Notebook 02 will generate the missing PDF, methodology, statistics and data files before Notebook 03 can pass its exact inventory gate.
 
 ## Eligibility reminders
 

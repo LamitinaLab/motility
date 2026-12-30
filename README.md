@@ -107,3 +107,5 @@ The environment name and interpreter path are local examples, not requirements. 
 ## Reproducibility caveat
 
 All current variance, eligibility, PCA, and secondary inference derive from one experimental run. Future independent runs may differ, and stronger biological conclusions require independent replication.
+
+See [PUBLICATION_FIGURE_GUIDE.md](PUBLICATION_FIGURE_GUIDE.md) for the optional configuration-driven publication generator, isolated export bundles and reproduction from exported analyzed data. The saved notebook defaults to disabled.

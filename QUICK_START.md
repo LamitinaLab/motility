@@ -53,3 +53,5 @@ Do not use `git add .` unless every change has been reviewed.
 - Primary PCA describes the wave-eligible complete-case subset.
 - The current dataset is one experimental run.
 - Independent experimental repeats remain necessary.
+
+See [PUBLICATION_FIGURE_GUIDE.md](PUBLICATION_FIGURE_GUIDE.md) for the optional configuration-driven publication generator, isolated export bundles and reproduction from exported analyzed data. The saved notebook defaults to disabled.

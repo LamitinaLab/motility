@@ -82,3 +82,5 @@ Notebook 2 is computationally expensive. On the current development machine a fu
 - Missing wave estimates are not zeros.
 - Current p-values describe worms within one run.
 - Independent experimental repeats remain necessary.
+
+See [PUBLICATION_FIGURE_GUIDE.md](PUBLICATION_FIGURE_GUIDE.md) for the optional configuration-driven publication generator, isolated export bundles and reproduction from exported analyzed data. The saved notebook defaults to disabled.

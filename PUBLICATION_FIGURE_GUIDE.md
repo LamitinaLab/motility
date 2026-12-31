@@ -1,4 +1,4 @@
-﻿# Publication Figure Guide
+# Publication Figure Guide
 
 The optional final cell of Notebook 02 builds publication composites from the
 analysis already completed in that kernel. It does not run tests, multiplicity
@@ -91,9 +91,10 @@ config = {
 }
 ~~~
 
-Margins are normalized figure coordinates. Grid spacing uses Matplotlib GridSpec
-fractions. Export uses the configured physical bounds, not an automatic tight
-crop. Give loading labels and rescue n labels sufficient margin.
+Margins are normalized figure coordinates and minimum plotting-grid insets.
+Compact spacing fits actual decoration clearances; configured spacing honors
+GridSpec fractions as minimum gaps. Spanning decorations use local cell insets. Export retains the exact
+configured physical dimensions, without an automatic tight crop.
 
 ## Genotype identity, order and labels
 
@@ -225,7 +226,10 @@ distribution-panel genotype label rotation in degrees globally or per panel.
 Explicit ticks and an interval on the same axis conflict. Limits that hide data
 or intervals fail unless allow_clipping=True is explicitly selected; this
 override is recorded. Statistical headroom and n labels are reserved separately.
-Inspect compact layouts to confirm labels, brackets and letters fit.
+The default shared alignment pass reserves space for labels, brackets, letters
+and fixed-reference notes. Panel letters use common figure-space grid-cell
+anchors; individual panels never nudge their letters around local labels.
+Resolved geometry and text-clearance measurements are recorded in provenance.
 
 ## Representative trajectories
 
@@ -341,3 +345,213 @@ Worms remain independent replicates under the existing analysis. Publication
 presentation does not address recording/video clustering or generalization from
 one experiment. PCA spread ellipses are descriptive. Rescue percentages are
 unbounded and should be interpreted alongside off-axis differences.
+
+## Compact multipanel composition and structural alignment
+
+The default layout keeps panel-letter rows/columns and equivalent plotting-cell
+boundaries exactly aligned. Axis-title positions are flexible by default, so a
+long categorical tick label in an untitled panel does not move another panel's
+title away from its own axis. Typography and scientific data remain unchanged.
+
+~~~python
+"layout": {
+    "alignment": {
+        "enabled": True,
+        "y_title_alignment": "local",       # local | compatible | strict
+        "title_compatibility_points": 8,
+        "spacing": "compact",               # compact | configured
+        "column_gap_points": None,           # optional minimum physical gap
+        "row_gap_points": None,
+        "row_clearance_points": 8,           # extra clearance between row decorations
+        "horizontal_margins": {
+            "grid": {"left": None, "right": None},
+            "spanning": {"left": None, "right": None},
+        },
+        "padding_points": 4,
+        "tick_padding_points": 3.5,
+        "tick_length_points": 3.5,
+        "label_padding_points": 5,
+        "wrap_labels": True,                 # categorical ticks and legend
+        "wrap_axis_titles": False,
+    },
+},
+"axes": {"ylabel_padding_points": None, "xlabel_padding_points": None},
+~~~
+
+The three y-title policies are:
+
+| Policy | Behavior |
+|---|---|
+| local (default) | Each title sits at its own configured padding from its own tick labels. |
+| compatible | Title-bearing panels with matching cell extents and nearby natural title positions align together. |
+| strict | All title-bearing panels within each equivalent column class share one title coordinate. |
+
+Untitled panels do not participate in any title alignment target. Spanning panels
+form separate classes and cannot impose their full label width on unrelated
+non-spanning titles. Compatible groups have a maximum natural-position spread of
+`title_compatibility_points`; this is a physical-space criterion, independent of
+strain names, phenotype names or particular example figures.
+
+Global `label_padding_points` supplies the default title-to-tick gap. A panel can
+set `axes.ylabel_padding_points`, for example 7, for a local override; null uses
+the global value. Local mode produces that actual edge-to-edge y-title gap.
+Compatible/strict modes may add space to achieve their requested alignment.
+X-axis titles retain shared row anchors among titled panels with matching cell
+extents; untitled panels do not displace their captions. The analogous
+`axes.xlabel_padding_points` sets their minimum local padding.
+
+Automatic axis-title wrapping is disabled. Existing explicit newlines, including
+fixed-reference explanations, remain intact. Set `wrap_axis_titles=True` to enable
+wrapping, independently of categorical-tick/legend wrapping. Mathematical tokens
+stay atomic. Full metadata fields, analytical strain IDs and source values are
+preserved; displayed wrapping never merges or renames analytical groups.
+
+### Compact gaps, margins and spans
+
+Compact spacing measures opposing decorations only where their horizontal or
+vertical projected extents overlap. It does not sum unrelated bounding-box
+extrema into large empty gutters. Configured figure margins remain minimum grid
+insets. `column_gap_points` and `row_gap_points` provide optional point-valued
+minimum gaps in compact mode; actual gaps expand when necessary for clearance.
+`row_clearance_points=8` adds eight points to the existing decoration-to-decoration
+clearance between rows. This includes panel letters, ticks and axis titles. Set it
+to zero to recover the previous row-clearance policy, or choose another finite,
+nonnegative point value. It is independent of the plot-edge `row_gap_points` floor.
+
+`spacing="configured"` additionally honors existing `layout.wspace` and
+`layout.hspace` as minimum GridSpec-style fractions of average plot size. The
+requested values remain in configuration/provenance in both modes. Use configured
+spacing for deliberate extra whitespace, or explicit point gaps for direct
+physical control in compact mode. Figure dimensions and font sizes are retained;
+fonts are never silently reduced. When necessary, an unwrapped title can slide
+along its axis to remain within the figure, without changing its perpendicular
+title-to-tick padding. Shared column/row letter adjustments resolve actual
+collisions while preserving exact letter alignment.
+
+Horizontal alignment groups follow occupied rows. Bands containing one-column
+panels share the regular `grid` group, with common plotting boundaries, equivalent
+panel widths and letter columns across those rows. An isolated band of spanning
+panels has independent horizontal margins and column gaps. Row spans connect every
+row they occupy; panels sharing occupied rows keep compatible horizontal
+partitioning. Group membership uses cell geometry, never panel IDs or plot types.
+
+`horizontal_margins.grid` and `horizontal_margins.spanning` independently override
+the left/right minimum figure fractions for these groups. Null inherits
+`layout.margins`. Existing explicitly configured wide margins are honored until
+overridden; the engine does not guess whether a margin was intended for labels.
+For a figure whose legacy margin was sized for a heatmap, the regular grid can use
+the standard margins while retaining the heatmap's configured margins:
+
+~~~yaml
+layout:
+  margins: {left: 0.24, right: 0.93, bottom: 0.10, top: 0.96}
+  alignment:
+    horizontal_margins:
+      grid: {left: 0.12, right: 0.98}
+      spanning: {left: null, right: null}
+    row_clearance_points: 8
+~~~
+
+A span's data rectangle can additionally inset inside its own structural cell to
+accommodate labels and colorbars. These measured requirements and span letter
+adjustments cannot enlarge unrelated grid margins. Within a mixed occupied band,
+partial spans retain their neighboring cell partition and reserve local label
+insets. Row spans, column spans and combinations remain supported.
+
+Panel letters are figure text anchored to structural cells. Column x coordinates
+remain exact within each horizontal group and equivalent column extent; row y
+coordinates remain shared. Spanning headers have separate column adjustments, so
+their labels cannot move regular headers. A common row-header adjustment resolves
+collisions within that row; interrow clearance handles adjacent-row ticks and
+titles. Individual letters never move independently of their alignment class.
+Figure-wide `annotations.letter_offset_points` remains configurable. Conflicting
+per-panel offsets within a shared row/column fail clearly. Setting
+`layout.alignment.enabled=False` opts out of shared alignment.
+
+Colorbars occupy their span's reserved space. Equal-unit trajectory views extend
+limits to fit their rectangle without changing observations. Incompatible fixed
+trajectory limits fail clearly. Tick lengths and padding are explicit point
+values, independent of inherited styles. Major tick locations freeze after
+fitting, preserving geometry across export DPI changes.
+
+The engine uses explicit
+[figure-coordinate axis title positioning](https://matplotlib.org/stable/api/_as_gen/matplotlib.axis.Axis.set_label_coords.html);
+[automatic Matplotlib label alignment](https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.align_labels.html)
+alone does not provide the local/compatible policies, structural letters and
+span-local decoration space together.
+
+### Measurement, validation and replay
+
+The renderer checks structural text, titles, ticks, letters, statistical
+annotations, notes and legends for clipping and overlap. Out-of-view locator ticks
+are excluded. Unfittable layouts fail clearly rather than exporting broken text.
+
+`layout_geometry` records separate structural grid-cell and actual plot bounds,
+figure-space letter/title anchors, displayed labels and title-alignment groups.
+`composition_metrics` records each actual title-to-tick gap, total plotting-area
+utilization, row-weighted horizontal plot utilization, unused horizontal space
+in points, and mean plot width. Each panel records its horizontal alignment group.
+`composition_metrics.alignment_groups` reports the occupied rows/panels, horizontal
+utilization, unused horizontal points, title gaps and structural alignment errors
+for each group. Group plotting-area utilization divides plot area by the full
+figure width times occupied structural row heights, excluding interrow gutters;
+`plotting_area_fraction_of_figure` separately gives its share of total figure area.
+The existing overall metrics retain their definitions. These distinguish compact
+text positioning from structural alignment. Local mode does not require identical
+y-title coordinates; compatible and strict modes align within the relevant group.
+
+Existing scientific/source/statistical provenance remains intact. Layout policy,
+padding and both generator/layout-engine hashes accompany exports. Bundle replay
+uses the same saved configuration and analyzed source data. No scientific analysis,
+PCA fit, rescue calculation, bootstrap or statistical test is performed.
+
+### Layout defaults and YAML configuration
+
+The preceding alignment example lists every alignment default. Values with a
+`_points` suffix use typographic points; optional gaps default to null (no extra
+minimum), and horizontal margin overrides default to null (inherit the figure
+margins). `padding_points=4` sets the decoration clearance and outer safety inset;
+`tick_padding_points=3.5` sets the tick-to-label distance and
+`tick_length_points=3.5` sets major tick length (minor ticks use 60%).
+`label_padding_points=5` sets the default title-to-tick-label gap.
+All point values must be finite and nonnegative. Margin overrides must be finite
+figure fractions from 0 to 1 and leave positive width after inheritance.
+
+| Layout setting | Default | Meaning / supported values |
+|---|---|---|
+| preset | double_column | single_column (3.5 inches), double_column (7), presentation (10.5) |
+| size_inches | null | Explicit [width, height]; otherwise preset width and 2.5 inches per resolved row |
+| nrows | null | Inferred from occupied panel rows |
+| ncols | 2 | One panel uses its occupied width unless explicitly configured |
+| height_ratios, width_ratios | null | Equal row/column sizes; optional positive relative sizes |
+| margins | {left: 0.12, right: 0.98, bottom: 0.13, top: 0.95} | Minimum figure-fraction grid insets |
+| wspace, hspace | 0.55, 0.65 | GridSpec fractions used as minimum gaps in configured spacing |
+| axes.ylabel_padding_points, axes.xlabel_padding_points | null | Global or per-panel title padding; null inherits label_padding_points |
+
+This YAML lists the complete alignment configuration with its defaults. Merge it
+into a figure configuration containing `mode` and `panels`. YAML null corresponds
+to Python None, and YAML booleans correspond to Python True/False.
+
+~~~yaml
+layout:
+  alignment:
+    enabled: true
+    y_title_alignment: local       # local | compatible | strict
+    title_compatibility_points: 8
+    spacing: compact               # compact | configured
+    column_gap_points: null
+    row_gap_points: null
+    row_clearance_points: 8
+    horizontal_margins:
+      grid: {left: null, right: null}
+      spanning: {left: null, right: null}
+    padding_points: 4
+    tick_padding_points: 3.5
+    tick_length_points: 3.5
+    label_padding_points: 5
+    wrap_labels: true
+    wrap_axis_titles: false
+axes:
+  ylabel_padding_points: null
+  xlabel_padding_points: null
+~~~

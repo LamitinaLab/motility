@@ -1,4 +1,4 @@
-﻿"""Configurable, presentation-only publication figures from analyzed motility tables.
+"""Configurable, presentation-only publication figures from analyzed motility tables.
 
 No fitting, hypothesis testing, multiplicity adjustment or bootstrap is performed.
 Imports of scientific/plotting libraries occur only for enabled modes.
@@ -29,7 +29,13 @@ DEFAULTS = {
     "layout": {"preset": "double_column", "size_inches": None, "nrows": None, "ncols": 2,
                "height_ratios": None, "width_ratios": None,
                "margins": {"left": .12, "right": .98, "bottom": .13, "top": .95},
-               "wspace": .55, "hspace": .65},
+               "wspace": .55, "hspace": .65,
+               "alignment": {"enabled": True, "padding_points": 4, "tick_padding_points": 3.5, "tick_length_points": 3.5,
+                             "label_padding_points": 5, "wrap_labels": True, "wrap_axis_titles": False,
+                             "y_title_alignment": "local", "title_compatibility_points": 8,
+                             "spacing": "compact", "column_gap_points": None, "row_gap_points": None, "row_clearance_points": 8,
+                             "horizontal_margins": {"grid": {"left": None, "right": None},
+                                                    "spanning": {"left": None, "right": None}}}},
     "style": {"font_family": "Arial", "font_fallback": "DejaVu Sans", "facecolor": "white",
               "font_sizes": {"axis": 8, "tick": 7, "legend": 7, "annotation": 7, "letter": 12, "title": 8},
               "line_widths": {"spine": .8, "tick": .75, "bracket": .8, "interval": 1.5},
@@ -45,7 +51,7 @@ DEFAULTS = {
              "xticks": None, "yticks": None, "xinterval": None, "yinterval": None,
              "allow_clipping": False,
              "spines": {"left": True, "bottom": True, "right": False, "top": False},
-             "genotype_tick_rotation": 0},
+             "genotype_tick_rotation": 0, "ylabel_padding_points": None, "xlabel_padding_points": None},
     "panels": [],
     "export": {"root": "publication_figures", "formats": ["pdf", "svg", "png"],
                "png_dpi": 600, "overwrite": False},
@@ -190,6 +196,10 @@ def resolve_config(config):
         return cfg
     if not cfg["panels"]:
         raise ValueError("At least one publication panel is required.")
+    # A single panel uses the available width unless an explicit grid reserves cells.
+    if len(cfg["panels"]) == 1 and "ncols" not in config.get("layout", {}):
+        panel = cfg["panels"][0]
+        cfg["layout"]["ncols"] = panel.get("col", 0) + panel.get("colspan", 1)
     positions, ids = set(), set()
     allowed = {"id", "type", "metric", "component", "components", "row", "col", "rowspan", "colspan",
                "style", "axes", "annotations", "genotypes", "title", "centroids", "ellipses",
@@ -221,11 +231,41 @@ def resolve_config(config):
             if not isinstance(alpha, (int, float)) or not 0 <= alpha <= 1:
                 raise ValueError("Fill and observation opacity values must be between zero and one.")
         panel_axes = _merge(cfg["axes"], panel.get("axes", {}))
+        import math
+        for key in ("ylabel_padding_points", "xlabel_padding_points"):
+            value = panel_axes[key]
+            if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0):
+                raise ValueError("Local axis-title padding must be finite, nonnegative points or null.")
         if any(not isinstance(value, bool) for value in panel_axes["spines"].values()):
             raise ValueError("Spine visibility values must be booleans.")
         if not isinstance(panel_axes["genotype_tick_rotation"], (int, float)):
             raise ValueError("Genotype tick rotation must be numeric.")
     layout = cfg["layout"]
+    alignment = layout["alignment"]
+    if any(not isinstance(alignment[k], bool) for k in ("enabled", "wrap_labels", "wrap_axis_titles")):
+        raise ValueError("Layout alignment and wrapping must be booleans.")
+    import math
+    for key in ("padding_points", "tick_padding_points", "tick_length_points", "label_padding_points", "title_compatibility_points", "row_clearance_points"):
+        value = alignment[key]
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+            raise ValueError("Alignment padding must be finite, nonnegative points.")
+    if alignment["y_title_alignment"] not in ("local", "compatible", "strict"):
+        raise ValueError("Y-title alignment must be local, compatible or strict.")
+    if alignment["spacing"] not in ("compact", "configured"):
+        raise ValueError("Alignment spacing must be compact or configured.")
+    for key in ("column_gap_points", "row_gap_points"):
+        value = alignment[key]
+        if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0):
+            raise ValueError("Optional grid gaps must be finite, nonnegative points or null.")
+    for group, bounds in alignment['horizontal_margins'].items():
+        resolved = {}
+        for edge in ('left', 'right'):
+            value = bounds[edge]
+            if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 1):
+                raise ValueError('Horizontal margins must be finite figure fractions between zero and one, or null.')
+            resolved[edge] = layout['margins'][edge] if value is None else value
+        if resolved['left'] >= resolved['right']:
+            raise ValueError('Horizontal margins must leave positive plotting width.')
     rows = max(r for r, _ in positions) + 1
     layout["nrows"] = layout["nrows"] or rows
     if rows > layout["nrows"] or max(c for _, c in positions) >= layout["ncols"]:
@@ -607,7 +647,7 @@ def _render_panel(ax, panel, context, cfg):
                 ax.text(j+.5, i+.5, f"{values[i,j]:+.2f}", ha="center", va="center",
                         color="white" if abs(values[i,j]) > .6*limit else "black")
         if panel.get("colorbar", True):
-            ax.figure.colorbar(mesh, ax=ax, label="Eigenvector coefficient")
+            ax._publication_colorbar = ax.figure.colorbar(mesh, ax=ax, label="Eigenvector coefficient")
         record["components"] = components
     elif kind in ("multivariate_rescue", "perpendicular_distance", "pc1_rescue"):
         column = {"multivariate_rescue": "percent_rescue", "perpendicular_distance": "perpendicular_distance",
@@ -711,13 +751,6 @@ def _render_panel(ax, panel, context, cfg):
         text.set_fontfamily(panel_font)
     record["font_used"] = panel_font
     _apply_axes(ax, settings["axes"], record)
-    if annotations["panel_letters"]:
-        ax.annotate(panel["id"], xy=(0, 1), xycoords="axes fraction",
-                    xytext=annotations["letter_offset_points"], textcoords="offset points",
-                    fontsize=style["font_sizes"]["letter"], fontweight="bold", va="bottom")
-    # Include letters created after the general font pass.
-    for text in ax.texts:
-        text.set_fontfamily(panel_font)
     return record
 
 
@@ -891,7 +924,8 @@ def generate_publication_figure(config, context=None, *, context_factory=None, d
           "xtick.labelsize": style["font_sizes"]["tick"], "ytick.labelsize": style["font_sizes"]["tick"],
           "pdf.fonttype": 42, "pdf.use14corefonts": False, "svg.fonttype": "none",
           "mathtext.fontset": "dejavusans", "figure.facecolor": style["facecolor"],
-          "savefig.bbox": None}
+          "savefig.bbox": None,
+          "figure.autolayout": False, "figure.constrained_layout.use": False}
     manifest = {"schema_version": 1, "dataset": context.dataset, "git": context.git,
                 "configuration": cfg, "font_requested": style["font_family"], "font_used": font,
                 "genotype_order": context.genotype_order, "genotype_colors": context.genotype_colors,
@@ -907,7 +941,7 @@ def generate_publication_figure(config, context=None, *, context_factory=None, d
     with plt.rc_context(rc):
         try:
             layout = cfg["layout"]
-            figure = plt.figure(figsize=layout["size_inches"], dpi=100)
+            figure = plt.figure(figsize=layout["size_inches"], dpi=100, layout="none")
             grid = figure.add_gridspec(layout["nrows"], layout["ncols"], height_ratios=layout["height_ratios"],
                                        width_ratios=layout["width_ratios"], **layout["margins"],
                                        wspace=layout["wspace"], hspace=layout["hspace"])
@@ -932,6 +966,13 @@ def generate_publication_figure(config, context=None, *, context_factory=None, d
                                   markeredgewidth=.4, label=legend_entries[g][0]) for g in order]
                 figure.legend(handles=handles, loc=cfg["legend"]["location"], ncol=cfg["legend"]["ncol"],
                               fontsize=style["font_sizes"]["legend"], frameon=False)
+            from motility_publication_layout import align_publication_layout
+            import motility_publication_layout as layout_module
+            manifest["layout_engine_sha256"] = _sha(layout_module.__file__)
+            manifest["layout_geometry"] = align_publication_layout(
+                figure, axes, cfg, manifest["panels"], lambda panel: _settings(cfg, panel), _fit_rescue_annotations,
+                DEFAULTS["annotations"]["letter_offset_points"],
+            )
             figure.canvas.draw()
             context.verify(needed)
             bundle = _export(figure, cfg, context, manifest, needed) if cfg["mode"] == "publication" else None
@@ -986,3 +1027,24 @@ def render_from_bundle(bundle, *, mode="preview", output_root=None, display=True
     if result:
         result["provenance"]["reproduced_from_bundle"] = str(bundle)
     return result
+
+
+def _fit_rescue_annotations(ax, axes):
+    """Reserve display space to the right of CIs without changing saved coordinates."""
+    artists = [a for a in ax.texts if a.get_gid() == "directional-rescue-statistic"]
+    if not artists:
+        return
+    for _ in range(5):
+        ax.figure.canvas.draw()
+        renderer = ax.figure.canvas.get_renderer()
+        overflow = max(a.get_window_extent(renderer).x1 for a in artists) - ax.bbox.x1 + 3
+        if overflow <= 0:
+            return
+        if axes["xlim"] is not None:
+            if not axes["allow_clipping"]:
+                raise ValueError("Explicit x limits would clip rescue statistical annotations.")
+            return
+        if overflow >= ax.bbox.width * .8:
+            raise ValueError("Rescue annotation is too wide for the panel; enlarge the panel or reduce its font size.")
+        left, right = ax.get_xlim()
+        ax.set_xlim(left, right + (right-left)*overflow/(ax.bbox.width-overflow))
